@@ -1,0 +1,25 @@
+# Secrets and credentials
+config.yaml
+credentials.json
+token.json
+.env
+
+# State / runtime data
+data/
+state.json
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store

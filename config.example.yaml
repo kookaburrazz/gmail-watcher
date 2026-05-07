@@ -1,0 +1,67 @@
+# Gmail Watcher 配置示例
+# 复制为 config.yaml 后按需修改。config.yaml 已在 .gitignore 中,不会提交。
+
+gmail:
+  # OAuth 客户端凭据文件路径(从 Google Cloud Console 下载,放到本地)
+  credentials_file: credentials.json
+  # 第一次运行后会自动生成 token,后续无需重新授权
+  token_file: token.json
+  # 轮询间隔(秒)
+  poll_interval_seconds: 60
+
+# 监听规则。可配置多条;任一规则命中即触发提醒。
+rules:
+  - name: "示例规则"
+    # 发件人匹配。支持多个,任一命中即可。
+    # 写完整邮箱、域名、或 Gmail 搜索语法 from:xxx
+    senders:
+      - "alerts@example.com"
+      - "*@boss-domain.com"
+    # 可选:Gmail 原生搜索语法附加过滤(会和 senders 用 AND 组合)
+    # 示例:'subject:(发票) has:attachment'
+    extra_query: ""
+    # 从邮件正文/标题中抽取字段(正则,带命名捕获组)。命中的命名组会出现在提醒里。
+    # 不配置则提醒里直接展示主题 + 正文摘要。
+    extract_fields:
+      # 例:从正文里抽订单号、金额
+      - pattern: '订单号[::]\s*(?P<order_id>\S+)'
+      - pattern: '金额[::]\s*(?P<amount>[\d,.]+)'
+    # 当邮件 still UNREAD 时,每隔多久重发一次提醒(秒)
+    repeat_interval_seconds: 300
+    # 最多重发多少次后放弃(防止无限响)。0 表示不限制。
+    max_repeats: 12
+
+# 推送通知服务。支持 pushover 和 bark,按 provider 字段选择。
+notifier:
+  # provider: pushover | bark | console
+  provider: pushover
+
+  pushover:
+    # https://pushover.net 注册后获得
+    user_key: "YOUR_USER_KEY"
+    api_token: "YOUR_API_TOKEN"
+    # priority 2 = emergency,会持续响铃直到用户确认。
+    # 这是最贴合"一直到我点击看到"需求的设置。
+    priority: 2
+    # emergency 必填:重试间隔 (>=30s) 与超时 (<=10800s)
+    retry: 30
+    expire: 3600
+    sound: "siren"
+
+  bark:
+    # 设备 key,从 iOS Bark App 复制
+    device_key: "YOUR_DEVICE_KEY"
+    # 自建服务器可改这里
+    server: "https://api.day.app"
+    # active | timeSensitive | critical
+    level: "critical"
+    sound: "alarm"
+
+  # 调试用:把通知打到控制台,不真正推送。
+  console: {}
+
+# 状态文件:记录已经处理过的 messageId、当前活跃提醒等。删除会"重置"状态。
+state_file: state.json
+
+# 日志级别:DEBUG | INFO | WARNING | ERROR
+log_level: INFO
