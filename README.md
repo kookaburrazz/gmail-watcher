@@ -17,8 +17,16 @@
 | 服务 | 是否真正"响到看到为止" | 备注 |
 | --- | --- | --- |
 | **Pushover** (推荐) | ✅ 原生 priority=2 紧急消息,会在 App 里反复响铃直到你点 Acknowledge | 一次性买断,iOS/Android 都有 |
+| **Telegram** | ⚠️ 没有原生 ack,靠脚本按 `repeat_interval_seconds` 重发,直到 Gmail 标已读 | 免费,稳定 |
 | **Bark** | ⚠️ iOS only;通过 critical level 强提醒,但每条只响一次,靠脚本 repeat 来"持续提醒" | 免费,可自建服务器,国内体验好 |
 | **console** | 调试用,只打日志 | — |
+
+### Telegram 设置
+
+1. 在 Telegram 搜 `@BotFather` → `/newbot` → 起名 → 拿到 `bot_token` (形如 `123456:ABCDEF...`)。
+2. 在 Telegram 里跟你的 bot 发任意一条消息(必须先发,bot 才能给你回)。
+3. 浏览器打开 `https://api.telegram.org/bot<bot_token>/getUpdates`,在返回的 JSON 里找 `chat.id`,那串数字就是你的 `chat_id`。
+4. 把 `bot_token` 和 `chat_id` 填到 `config.yaml`。
 
 ## 安装
 

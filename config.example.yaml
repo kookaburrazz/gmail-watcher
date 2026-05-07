@@ -30,10 +30,12 @@ rules:
     repeat_interval_seconds: 300
     # 最多重发多少次后放弃(防止无限响)。0 表示不限制。
     max_repeats: 12
+    # 提醒里展示的正文最大字数。0 = 不截断(仍受推送服务自身上限约束)
+    body_max_length: 300
 
-# 推送通知服务。支持 pushover 和 bark,按 provider 字段选择。
+# 推送通知服务。支持 pushover / bark / telegram / console,按 provider 字段选择。
 notifier:
-  # provider: pushover | bark | console
+  # provider: pushover | bark | telegram | console
   provider: pushover
 
   pushover:
@@ -56,6 +58,15 @@ notifier:
     # active | timeSensitive | critical
     level: "critical"
     sound: "alarm"
+
+  telegram:
+    # 1) 在 Telegram 找 @BotFather → /newbot 创建 bot,拿到 token
+    # 2) 给你的 bot 发任意一条消息
+    # 3) 用 https://api.telegram.org/bot<token>/getUpdates 取你的 chat_id
+    bot_token: "123456:ABCDEF"
+    chat_id: "YOUR_CHAT_ID"
+    # 关掉链接预览(避免每条消息底下都展开 Gmail 链接)
+    disable_web_page_preview: true
 
   # 调试用:把通知打到控制台,不真正推送。
   console: {}

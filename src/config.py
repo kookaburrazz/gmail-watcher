@@ -25,6 +25,7 @@ class Rule:
     extract_fields: list[FieldExtractor]
     repeat_interval_seconds: int
     max_repeats: int
+    body_max_length: int  # 0 = unlimited (still bounded by notifier-specific cap)
 
     def gmail_query(self) -> str:
         sender_clauses = [f"from:{s}" for s in self.senders if s]
@@ -47,6 +48,7 @@ class NotifierConfig:
     provider: str
     pushover: dict[str, Any]
     bark: dict[str, Any]
+    telegram: dict[str, Any]
     console: dict[str, Any]
 
 
@@ -84,6 +86,7 @@ def load_config(path: str | Path) -> Config:
                 extract_fields=extractors,
                 repeat_interval_seconds=int(r.get("repeat_interval_seconds", 300)),
                 max_repeats=int(r.get("max_repeats", 0)),
+                body_max_length=int(r.get("body_max_length", 300)),
             )
         )
 
@@ -95,6 +98,7 @@ def load_config(path: str | Path) -> Config:
         provider=str(notif_raw.get("provider", "console")).lower(),
         pushover=notif_raw.get("pushover") or {},
         bark=notif_raw.get("bark") or {},
+        telegram=notif_raw.get("telegram") or {},
         console=notif_raw.get("console") or {},
     )
 

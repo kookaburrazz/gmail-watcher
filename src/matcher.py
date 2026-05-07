@@ -30,7 +30,9 @@ def format_alert(rule: Rule, message: "Message", fields: dict[str, str]) -> tupl
         lines.append("")
     snippet = (message.body or "").strip().replace("\r", "")
     if snippet:
-        snippet = snippet[:300] + ("…" if len(snippet) > 300 else "")
+        cap = rule.body_max_length
+        if cap and len(snippet) > cap:
+            snippet = snippet[:cap] + "…"
         lines.append(snippet)
     if not lines:
         lines.append("(邮件无正文)")
